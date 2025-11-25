@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DSWorkout - Test de Cámara</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 1200px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .control-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        label {
+            font-weight: 600;
+            color: #333;
+        }
+
+        select,
+        button,
+        input {
+            padding: 12px 20px;
+            border-radius: 8px;
+            border: 2px solid #667eea;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        select {
+            background: white;
+            cursor: pointer;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            cursor: pointer;
+            font-weight: 600;
+            border: none;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .video-container {
+            position: relative;
+            background: #000;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        video {
+            width: 100%;
+            display: block;
+            max-height: 600px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .stat-label {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: bold;
+        }
+
+        .feedback {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .feedback h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .feedback-item {
+            padding: 10px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .feedback-item.success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .feedback-item.warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .feedback-item.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .status {
+            text-align: center;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .status.connected {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status.disconnected {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .status.processing {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        .processing {
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            border-left: 4px solid #721c24;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>🏋️ DSWorkout - Test de Cámara (Puerto 8001)</h1>
+
+        <div class="status disconnected" id="status">
+            🔴 Desconectado - Verifica que el servidor esté corriendo en puerto 8001
+        </div>
+
+        <div class="controls">
+            <div class="control-group">
+                <label for="exercise">Ejercicio:</label>
+                <select id="exercise">
+                    <option value="squat">Sentadilla (Squat)</option>
+                    <option value="pushup">Flexión (Push-up)</option>
+                </select>
+            </div>
+
+            <div class="control-group">
+                <label for="sessionId">Session ID:</label>
+                <input type="text" id="sessionId" placeholder="Ej: user123" value="test-session">
+            </div>
+
+            <button id="startBtn" onclick="startCamera()">📷 Iniciar Cámara</button>
+            <button id="stopBtn" onclick="stopCamera()" disabled>⏹️ Detener</button>
+            <button id="resetBtn" onclick="resetSession()">🔄 Reiniciar Sesión</button>
+        </div>
+
+        <div class="video-container">
+            <video id="video" autoplay playsinline></video>
+        </div>
+
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-label">Repeticiones</div>
+                <div class="stat-value" id="repCount">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Fase Actual</div>
+                <div class="stat-value" id="phase">-</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">FPS</div>
+                <div class="stat-value" id="fps">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Última Métrica</div>
+                <div class="stat-value" id="metric">-</div>
+            </div>
+        </div>
+
+        <div class="feedback">
+            <h3>📊 Feedback en Tiempo Real</h3>
+            <div id="feedbackList">
+                <p style="color: #666;">Inicia la cámara para ver el feedback...</p>
+            </div>
+        </div>
+    </div>
+
+    <canvas id="canvas" style="display: none;"></canvas>
+
+    <script>
+        const API_URL = 'http://localhost:8001';  // Puerto 8001 para testing
+        let stream = null;
+        let isProcessing = false;
+        let animationFrameId = null;
+        let lastFrameTime = Date.now();
+        let frameCount = 0;
+        let fpsInterval = null;
+
+        // Verificar conexión con el servidor
+        async function checkServerConnection() {
+            try {
+                const response = await fetch(`${API_URL}/`);
+                if (response.ok) {
+                    const statusEl = document.getElementById('status');
+                    statusEl.className = 'status connected';
+                    statusEl.textContent = '🟢 Conectado al servidor (Puerto 8001)';
+                    return true;
+                }
+            } catch (error) {
+                console.error('Error al conectar con el servidor:', error);
+            }
+            return false;
+        }
+
+        async function startCamera() {
+            try {
+                // Verificar conexión primero
+                const isConnected = await checkServerConnection();
+                if (!isConnected) {
+                    alert('⚠️ No se pudo conectar con el servidor. Asegúrate de que FastAPI esté corriendo en http://localhost:8001');
+                    return;
+                }
+
+                stream = await navigator.mediaDevices.getUserMedia({
+                    video: {
+                        width: { ideal: 1280 },
+                        height: { ideal: 720 }
+                    }
+                });
+
+                const video = document.getElementById('video');
+                video.srcObject = stream;
+
+                document.getElementById('startBtn').disabled = true;
+                document.getElementById('stopBtn').disabled = false;
+
+                const statusEl = document.getElementById('status');
+                statusEl.className = 'status processing';
+                statusEl.textContent = '🟡 Procesando frames... (Puerto 8001)';
+
+                // Iniciar actualización de FPS
+                fpsInterval = setInterval(updateFPS, 1000);
+
+                // Esperar a que el video esté listo
+                video.onloadedmetadata = () => {
+                    processFrame();
+                };
+            } catch (error) {
+                console.error('Error al acceder a la cámara:', error);
+                alert('Error al acceder a la cámara: ' + error.message);
+            }
+        }
+
+        function stopCamera() {
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+                stream = null;
+            }
+
+            if (animationFrameId) {
+                cancelAnimationFrame(animationFrameId);
+                animationFrameId = null;
+            }
+
+            if (fpsInterval) {
+                clearInterval(fpsInterval);
+                fpsInterval = null;
+            }
+
+            document.getElementById('startBtn').disabled = false;
+            document.getElementById('stopBtn').disabled = true;
+
+            const statusEl = document.getElementById('status');
+            statusEl.className = 'status disconnected';
+            statusEl.textContent = '🔴 Cámara detenida';
+        }
+
+        function updateFPS() {
+            document.getElementById('fps').textContent = frameCount;
+            frameCount = 0;
+        }
+
+        async function processFrame() {
+            if (!stream || isProcessing) {
+                animationFrameId = requestAnimationFrame(processFrame);
+                return;
+            }
+
+            isProcessing = true;
+
+            try {
+                const video = document.getElementById('video');
+                const canvas = document.getElementById('canvas');
+                const ctx = canvas.getContext('2d');
+
+                canvas.width = video.videoWidth;
+                canvas.height = video.videoHeight;
+                ctx.drawImage(video, 0, 0);
+
+                const frameBase64 = canvas.toDataURL('image/jpeg', 0.8);
+
+                const exercise = document.getElementById('exercise').value;
+                const sessionId = document.getElementById('sessionId').value;
+
+                const response = await fetch(`${API_URL}/exercise/analyze`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        exercise: exercise,
+                        frame_base64: frameBase64,
+                        session_id: sessionId
+                    })
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    updateUI(data);
+                    frameCount++;
+                } else {
+                    const error = await response.json();
+                    console.error('Error del servidor:', error);
+                    showError(error.detail || 'Error al procesar frame');
+                }
+            } catch (error) {
+                console.error('Error al procesar frame:', error);
+                showError('Error de conexión: ' + error.message);
+            }
+
+            isProcessing = false;
+            animationFrameId = requestAnimationFrame(processFrame);
+        }
+
+        function updateUI(data) {
+            const { analysis, repetition } = data;
+
+            // Actualizar estadísticas
+            if (repetition) {
+                document.getElementById('repCount').textContent = repetition.count || 0;
+                document.getElementById('phase').textContent = repetition.phase || '-';
+
+                const metricValue = repetition.last_metric || repetition.metric_value;
+                if (metricValue !== null && metricValue !== undefined) {
+                    document.getElementById('metric').textContent = Math.round(metricValue) + '°';
+                }
+            }
+
+            // Actualizar feedback
+            updateFeedback(analysis);
+        }
+
+        function updateFeedback(analysis) {
+            const feedbackList = document.getElementById('feedbackList');
+            feedbackList.innerHTML = '';
+
+            const exercise = document.getElementById('exercise').value;
+
+            if (exercise === 'squat') {
+                // Feedback para sentadillas
+                addFeedbackItem(
+                    analysis.depth_ok ? 'Profundidad correcta ✓' : 'Baja más',
+                    analysis.depth_ok ? 'success' : 'warning'
+                );
+
+                if (analysis.feedback && analysis.feedback.length > 0) {
+                    analysis.feedback.forEach(fb => {
+                        addFeedbackItem(fb, 'warning');
+                    });
+                }
+
+                if (analysis.metrics) {
+                    addFeedbackItem(
+                        `Ángulo de rodilla: ${Math.round(analysis.metrics.min_knee_angle)}°`,
+                        'success'
+                    );
+                }
+            } else if (exercise === 'pushup') {
+                // Feedback para flexiones
+                addFeedbackItem(
+                    analysis.is_down ? 'Posición baja ✓' : 'Posición alta',
+                    analysis.is_down ? 'success' : 'warning'
+                );
+
+                if (analysis.feedback && analysis.feedback.length > 0) {
+                    analysis.feedback.forEach(fb => {
+                        addFeedbackItem(fb, 'warning');
+                    });
+                }
+
+                if (analysis.metrics && analysis.metrics.elbow_angle) {
+                    addFeedbackItem(
+                        `Ángulo de codo: ${Math.round(analysis.metrics.elbow_angle)}°`,
+                        'success'
+                    );
+                }
+            }
+        }
+
+        function addFeedbackItem(text, type) {
+            const feedbackList = document.getElementById('feedbackList');
+            const item = document.createElement('div');
+            item.className = `feedback-item ${type}`;
+            item.textContent = text;
+            feedbackList.appendChild(item);
+        }
+
+        function showError(message) {
+            const feedbackList = document.getElementById('feedbackList');
+            feedbackList.innerHTML = `<div class="error-message">⚠️ ${message}</div>`;
+        }
+
+        function resetSession() {
+            document.getElementById('repCount').textContent = '0';
+            document.getElementById('phase').textContent = '-';
+            document.getElementById('metric').textContent = '-';
+            document.getElementById('feedbackList').innerHTML = '<p style="color: #666;">Sesión reiniciada. Continúa ejercitándote...</p>';
+
+            // Cambiar el session ID para forzar un nuevo tracker
+            const sessionIdInput = document.getElementById('sessionId');
+            const timestamp = Date.now();
+            sessionIdInput.value = `session-${timestamp}`;
+        }
+
+        // Verificar conexión al cargar la página
+        window.addEventListener('load', () => {
+            checkServerConnection();
+        });
+    </script>
+</body>
+
+</html>
